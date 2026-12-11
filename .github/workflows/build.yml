@@ -1,0 +1,41 @@
+
+name: Build HOLO AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [principal]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Extract project files
+        run: |
+          unzip -o HOLO-AI-com-GitHub-Actions.zip -d /tmp/holo
+          cp -a /tmp/holo/HOLO-AI/. .
+
+      - name: Build Android APK
+        run: gradle --no-daemon :app:assembleDebug
+        working-directory: android
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HOLO-AI-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
